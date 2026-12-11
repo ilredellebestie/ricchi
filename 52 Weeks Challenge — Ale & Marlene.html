@@ -1,0 +1,2433 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>52 Weeks Challenge — Ale & Marlene</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-app: #F5F6F8;
+            --text-dark: #1A1B1E;
+            --text-muted: #5E6270;
+            --card-white: #FFFFFF;
+            --accent-dark: #1C1C1E;
+            --success-soft: #E3F5EC;
+            --success-text: #1B7A4B;
+            --radius-xl: 28px;
+            --radius-lg: 20px;
+            --radius-pill: 999px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding-bottom: 110px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 440px;
+            padding: 20px 18px;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 4px 4px;
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .brand span {
+            font-weight: 300;
+            color: var(--text-muted);
+        }
+
+        .badge-progress {
+            background: #FFFFFF;
+            padding: 6px 14px;
+            border-radius: var(--radius-pill);
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        /* Views */
+        .view {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Card */
+        .hero-card {
+            position: relative;
+            border-radius: 40px;
+            padding: 30px 22px 26px;
+            color: #FFFFFF;
+            text-align: center;
+            overflow: hidden;
+            background: linear-gradient(145deg, #8A5A6B 0%, #95607A 30%, #75609E 70%, #5F6BAE 100%);
+            box-shadow: 0 18px 36px -12px rgba(95, 80, 140, 0.5);
+            margin-bottom: 18px;
+        }
+
+        /* Anelli concentrici decorativi */
+        .hero-card::before, .hero-card::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            top: 30%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .hero-card::before {
+            width: 210px;
+            height: 210px;
+        }
+
+        .hero-card::after {
+            width: 270px;
+            height: 270px;
+            border-style: dashed;
+            border-color: rgba(255, 255, 255, 0.24);
+        }
+
+        .hero-card.pulse::before {
+            animation: ringPulse 0.9s ease-out;
+        }
+
+        .hero-card.pulse::after {
+            animation: ringPulse 0.9s ease-out 0.12s;
+        }
+
+        @keyframes ringPulse {
+            0%   { transform: translate(-50%, -50%) scale(0.9); border-color: rgba(255,255,255,0.7); }
+            100% { transform: translate(-50%, -50%) scale(1);   border-color: rgba(255,255,255,0.18); }
+        }
+
+        /* Onda che separa parte alta e parte bassa */
+        .hero-wave {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 64%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-wave svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .hero-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #FFFFFF;
+            opacity: 0.95;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 1px 6px rgba(40, 20, 60, 0.35);
+        }
+
+        .number-display {
+            font-size: 64px;
+            font-weight: 300;
+            letter-spacing: -2px;
+            line-height: 1.05;
+            margin: 14px 0 8px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 3px 16px rgba(40, 20, 60, 0.3);
+        }
+
+        .number-display.land {
+            animation: landing 0.55s cubic-bezier(.2,1.4,.4,1);
+        }
+
+        @keyframes landing {
+            0%   { transform: scale(1.25); opacity: 0.6; }
+            100% { transform: scale(1);    opacity: 1; }
+        }
+
+        .number-sub {
+            font-size: 13.5px;
+            color: #FFFFFF;
+            opacity: 0.95;
+            margin-bottom: 26px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 1px 6px rgba(40, 20, 60, 0.35);
+        }
+
+        /* Box curiosità */
+        .curiosity-box {
+            position: relative;
+            z-index: 2;
+            background: rgba(35, 22, 60, 0.34);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .curiosity-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #FFFFFF;
+            opacity: 0.92;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .curiosity-text {
+            font-size: 14px;
+            line-height: 1.5;
+            font-weight: 500;
+            color: #FFFFFF;
+        }
+
+        /* Barra progresso */
+        .progress-block {
+            position: relative;
+            z-index: 2;
+            margin-bottom: 22px;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #FFFFFF;
+            margin-bottom: 10px;
+            text-shadow: 0 1px 4px rgba(40, 20, 60, 0.3);
+        }
+
+        .progress-labels strong {
+            font-weight: 700;
+        }
+
+        .progress-wrap {
+            padding: 0 11px;
+        }
+
+        .progress-track {
+            position: relative;
+            height: 10px;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .progress-fill-extracted,
+        .progress-fill-deposited {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            border-radius: var(--radius-pill);
+            transition: width 0.4s ease;
+        }
+
+        .progress-fill-extracted {
+            background: rgba(255, 255, 255, 0.55);
+        }
+
+        .progress-fill-deposited {
+            background: #FFFFFF;
+        }
+
+        .progress-knob {
+            position: absolute;
+            top: 50%;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(40, 20, 60, 0.35);
+            transform: translate(-50%, -50%);
+            transition: left 0.4s ease;
+        }
+
+        /* Primary CTA Button */
+        .btn-extract {
+            position: relative;
+            z-index: 2;
+            background: var(--accent-dark);
+            color: #FFFFFF;
+            border: none;
+            padding: 15px 30px;
+            border-radius: var(--radius-pill);
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.22);
+            transition: transform 0.15s ease, opacity 0.2s;
+        }
+
+        .btn-extract:active {
+            transform: scale(0.96);
+        }
+
+        .btn-extract:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Bento Grid */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .bento-card {
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            background: #FFFFFF;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.02);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bento-card.tint-peach {
+            background: linear-gradient(135deg, #FFFFFF 30%, #FDF1EC 100%);
+        }
+
+        .bento-card.tint-mint {
+            background: linear-gradient(135deg, #FFFFFF 30%, #EDF8F2 100%);
+        }
+
+        .bento-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .bento-value {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .bento-hint {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Setup Box */
+        .setup-card {
+            background: #FFFFFF;
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.02);
+        }
+
+        .setup-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .setup-input-wrap {
+            display: flex;
+            align-items: center;
+            background: var(--bg-app);
+            border-radius: 14px;
+            padding: 8px 14px;
+            width: 125px;
+        }
+
+        .setup-input-wrap input,
+        .setup-input-wrap select {
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 18px;
+            font-weight: 600;
+            width: 100%;
+            color: var(--text-dark);
+            outline: none;
+        }
+
+        .setup-input-wrap select {
+            font-size: 14.5px;
+            cursor: pointer;
+        }
+
+        .setup-input-wrap input:disabled {
+            color: var(--text-muted);
+        }
+
+        .lock-note {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 10px;
+        }
+
+        /* History Page */
+        .history-summary {
+            background: linear-gradient(135deg, #6F5FA3 0%, #8A5F86 100%);
+            color: white;
+            border-radius: var(--radius-xl);
+            padding: 22px;
+            margin-bottom: 18px;
+            box-shadow: 0 12px 24px -10px rgba(111, 95, 163, 0.45);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .summary-item span {
+            display: block;
+            font-size: 12.5px;
+            opacity: 0.95;
+        }
+
+        .summary-item strong {
+            font-size: 24px;
+            font-weight: 500;
+            letter-spacing: -0.5px;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .filter-chip {
+            background: #FFFFFF;
+            border: none;
+            padding: 7px 14px;
+            border-radius: var(--radius-pill);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .filter-chip.active {
+            background: var(--accent-dark);
+            color: #FFFFFF;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-item {
+            background: #FFFFFF;
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            transition: background 0.25s ease;
+        }
+
+        .history-item.tint-0 { background: linear-gradient(135deg, #FFFFFF 40%, #FDF1EC 100%); }
+        .history-item.tint-1 { background: linear-gradient(135deg, #FFFFFF 40%, #F2EFFB 100%); }
+        .history-item.tint-2 { background: linear-gradient(135deg, #FFFFFF 40%, #EAF4FB 100%); }
+        .history-item.tint-3 { background: linear-gradient(135deg, #FFFFFF 40%, #FBF0F5 100%); }
+
+        .history-item.completed {
+            background: linear-gradient(135deg, #FFFFFF 40%, #E3F5EC 100%);
+        }
+
+        .item-main {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .item-icon {
+            flex: 0 0 auto;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+            color: #FFFFFF;
+            background: linear-gradient(135deg, #B08A94, #8E86B8);
+        }
+
+        .history-item.tint-1 .item-icon { background: linear-gradient(135deg, #9A8BC8, #7F93C9); }
+        .history-item.tint-2 .item-icon { background: linear-gradient(135deg, #7FA6C9, #7FB9B0); }
+        .history-item.tint-3 .item-icon { background: linear-gradient(135deg, #C98FA6, #A58BC4); }
+        .history-item.completed .item-icon { background: linear-gradient(135deg, #3E9E6F, #6CC39A); }
+
+        .item-left {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .item-amount {
+            font-size: 19px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .item-date {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .item-checks {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .check-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border-radius: 14px;
+            background: var(--bg-app);
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            user-select: none;
+            border: 1.5px solid transparent;
+            transition: all 0.15s ease;
+        }
+
+        .check-pill.checked {
+            background: var(--success-soft);
+            color: var(--success-text);
+            border-color: rgba(27, 122, 75, 0.25);
+        }
+
+        .check-box {
+            width: 16px;
+            height: 16px;
+            border-radius: 5px;
+            border: 1.5px solid currentColor;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Mensili: blocchi per anno */
+        .year-block {
+            margin-bottom: 14px;
+        }
+
+        .year-header {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #FFFFFF;
+            border: none;
+            border-radius: var(--radius-lg);
+            padding: 14px 16px;
+            font-family: inherit;
+            color: var(--text-dark);
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            text-align: left;
+        }
+
+        .year-title {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .year-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .year-arrow {
+            flex: 0 0 auto;
+            width: 18px;
+            height: 18px;
+            color: var(--text-muted);
+            transition: transform 0.2s ease;
+        }
+
+        .year-block.open .year-arrow {
+            transform: rotate(180deg);
+        }
+
+        .year-body {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .year-block.open .year-body {
+            display: flex;
+        }
+
+        .month-badge {
+            display: inline-block;
+            font-size: 10.5px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: var(--radius-pill);
+            background: var(--accent-dark);
+            color: #FFFFFF;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .history-item.current-month {
+            box-shadow: 0 0 0 1.5px var(--accent-dark);
+        }
+
+        /* Snoopy doggy dog */
+        .snoopy-hero {
+            background: linear-gradient(135deg, #275C41 0%, #3F7D58 55%, #5C946E 100%);
+            color: #FFFFFF;
+            border-radius: var(--radius-xl);
+            padding: 22px;
+            margin-bottom: 16px;
+            box-shadow: 0 14px 28px -12px rgba(39, 92, 65, 0.5);
+        }
+
+        .snoopy-hero.depleted {
+            background: linear-gradient(135deg, #6E2F2F 0%, #993D3D 100%);
+            box-shadow: 0 14px 28px -12px rgba(153, 61, 61, 0.45);
+        }
+
+        .snoopy-status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .snoopy-tag {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.9;
+        }
+
+        .snoopy-pill-status {
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .snoopy-residual {
+            font-size: 46px;
+            font-weight: 300;
+            letter-spacing: -1.5px;
+            line-height: 1.1;
+            margin: 6px 0 4px;
+        }
+
+        .snoopy-meta {
+            font-size: 13px;
+            opacity: 0.92;
+            margin-bottom: 16px;
+        }
+
+        .snoopy-quote-box {
+            background: rgba(15, 36, 25, 0.34);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+        }
+
+        .snoopy-quote-title {
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.88;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .snoopy-quote-text {
+            font-size: 13.5px;
+            line-height: 1.48;
+            font-weight: 500;
+        }
+
+        .snoopy-action-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .snoopy-action-row .setup-input-wrap {
+            flex: 1;
+            width: auto;
+        }
+
+        .snoopy-action-row .btn-extract {
+            padding: 12px 20px;
+            font-size: 14px;
+            box-shadow: none;
+        }
+
+        .btn-refill {
+            background: #275C41;
+            color: #FFFFFF;
+        }
+
+        .history-item.early-withdrawal {
+            background: linear-gradient(135deg, #FFF5F5 35%, #FDE2E2 100%);
+            border: 1.5px solid rgba(196, 59, 59, 0.35);
+        }
+
+        .history-item.early-withdrawal .item-icon {
+            background: linear-gradient(135deg, #C43B3B, #E06666);
+        }
+
+        .history-item.early-withdrawal .item-amount,
+        .history-item.early-withdrawal .item-date {
+            color: #9E2424;
+        }
+
+        .early-badge {
+            display: inline-block;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: var(--radius-pill);
+            background: #C43B3B;
+            color: #FFFFFF;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        /* Dati e backup */
+        .data-card {
+            background: #FFFFFF;
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            margin-top: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.02);
+        }
+
+        .data-card h4 {
+            font-size: 14.5px;
+            margin-bottom: 4px;
+        }
+
+        .data-card p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            line-height: 1.45;
+        }
+
+        .data-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-soft {
+            background: var(--bg-app);
+            color: var(--text-dark);
+            border: none;
+            padding: 12px 10px;
+            border-radius: 16px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-soft:active {
+            transform: scale(0.97);
+        }
+
+        .btn-soft:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-soft.full {
+            grid-column: 1 / -1;
+        }
+
+        .danger-zone {
+            margin-top: 28px;
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px dashed #DCDFE6;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-reset {
+            background: transparent;
+            color: #B83A3A;
+            border: 1px solid rgba(184, 58, 58, 0.4);
+            padding: 10px 20px;
+            border-radius: var(--radius-pill);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn-reset:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-reset.strong {
+            background: #B83A3A;
+            color: #FFFFFF;
+            border-color: #B83A3A;
+        }
+
+        /* Bottom nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(45, 42, 50, 0.9);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 6px;
+            border-radius: var(--radius-pill);
+            display: flex;
+            gap: 4px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+            z-index: 100;
+            max-width: calc(100vw - 24px);
+        }
+
+        .nav-btn {
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.85);
+            padding: 10px 12px;
+            border-radius: var(--radius-pill);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-btn svg {
+            width: 20px;
+            height: 20px;
+            flex: 0 0 auto;
+        }
+
+        .nav-btn .nav-label {
+            display: none;
+        }
+
+        .nav-btn.active {
+            background: #FFFFFF;
+            color: var(--text-dark);
+            font-weight: 600;
+            padding: 10px 15px;
+        }
+
+        .nav-btn.active .nav-label {
+            display: inline;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 200;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #FFFFFF;
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .modal-card h3 {
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .modal-card p {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.45;
+        }
+
+        .modal-step {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            border-radius: var(--radius-pill);
+            border: none;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            background: var(--bg-app);
+            color: var(--text-dark);
+        }
+
+        .btn-confirm-danger {
+            background: #C43B3B;
+            color: #FFFFFF;
+        }
+
+        .btn-confirm-neutral {
+            background: var(--accent-dark);
+            color: #FFFFFF;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 90px;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(28, 28, 30, 0.95);
+            color: #FFFFFF;
+            padding: 11px 18px;
+            border-radius: var(--radius-pill);
+            font-size: 13px;
+            font-weight: 500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 300;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <div class="brand">Save<span>52</span></div>
+        <div class="badge-progress" id="headerProgress">0 / 52</div>
+    </header>
+
+    <!-- VIEW 1: ESTRAZIONE -->
+    <main id="view-extract" class="view active">
+        <div class="hero-card" id="heroCard">
+            <div class="hero-wave">
+                <svg viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,50 C70,10 130,10 200,38 C270,66 330,70 400,28 L400,260 L0,260 Z" fill="rgba(30,18,55,0.26)"/>
+                    <path d="M0,50 C70,10 130,10 200,38 C270,66 330,70 400,28" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+                </svg>
+            </div>
+
+            <div class="hero-label" id="heroStatusLabel">Pronti a risparmiare</div>
+            <div class="number-display" id="numberDisplay">-- €</div>
+            <div class="number-sub" id="numberSub">Quota per Ale e quota per Marlene</div>
+
+            <div class="curiosity-box">
+                <div class="curiosity-title">✦ Lo sapevi che?</div>
+                <div class="curiosity-text" id="curiosityText">
+                    Imposta la cifra massima qui sotto e premi il pulsante per estrarre la vostra prima quota settimanale.
+                </div>
+            </div>
+
+            <div class="progress-block">
+                <div class="progress-labels">
+                    <span>Estratto <strong id="pctExtracted">0%</strong></span>
+                    <span>Versato <strong id="pctDeposited">0%</strong></span>
+                </div>
+                <div class="progress-wrap">
+                    <div class="progress-track">
+                        <div class="progress-fill-extracted" id="barExtracted" style="width:0%"></div>
+                        <div class="progress-fill-deposited" id="barDeposited" style="width:0%"></div>
+                        <div class="progress-knob" id="barKnob" style="left:0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-extract" id="extractBtn" onclick="handleExtract()">
+                Estrai quota <span>→</span>
+            </button>
+        </div>
+
+        <div class="setup-card">
+            <div class="setup-row">
+                <div>
+                    <div style="font-weight: 600; font-size: 14.5px;">Quota massima (€)</div>
+                    <div style="font-size: 12px; color: var(--text-muted);" id="rangeText">Range: 49 € – 100 €</div>
+                </div>
+                <div class="setup-input-wrap">
+                    <input type="number" id="maxInput" value="100" min="52" max="9999" onchange="updateMaxSetting()">
+                    <span style="color: var(--text-muted); font-weight: 600;">€</span>
+                </div>
+            </div>
+            <div class="lock-note" id="lockNote">
+                Puoi modificare la cifra massima finché non fai la prima estrazione.
+            </div>
+        </div>
+
+        <div class="bento-grid">
+            <div class="bento-card tint-peach">
+                <div class="bento-label">Obiettivo Finale (x2)</div>
+                <div class="bento-value" id="targetTotalDisplay">7.748 €</div>
+                <div class="bento-hint" id="targetSingleHint">3.874 € a testa</div>
+            </div>
+            <div class="bento-card tint-mint">
+                <div class="bento-label">Già Versato</div>
+                <div class="bento-value" id="homeDepositedDisplay">0 €</div>
+                <div class="bento-hint" id="homePendingHint">0 € da versare</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- VIEW 2: STORICO -->
+    <section id="view-history" class="view">
+        <div class="history-summary">
+            <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.95;">Riepilogo Salvadanaio</div>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <span>Versato sul conto</span>
+                    <strong id="histDeposited">0 €</strong>
+                </div>
+                <div class="summary-item">
+                    <span>Totale estratto (x2)</span>
+                    <strong id="histExtracted">0 €</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <button class="filter-chip active" onclick="setFilter('all', this)">Tutte</button>
+            <button class="filter-chip" onclick="setFilter('pending', this)">Da versare</button>
+            <button class="filter-chip" onclick="setFilter('done', this)">Completate</button>
+        </div>
+
+        <div class="history-list" id="historyList"></div>
+    </section>
+
+    <!-- VIEW 3: MENSILI -->
+    <section id="view-monthly" class="view">
+        <!-- Configurazione iniziale (visibile solo se monthly è null) -->
+        <div class="setup-card" id="monthlySetup">
+            <div style="font-weight: 600; font-size: 16px; margin-bottom: 4px;">Configura i mensili</div>
+            <div style="font-size: 12.5px; color: var(--text-muted); line-height: 1.45; margin-bottom: 14px;">
+                Una cifra fissa che Ale e Marlene versano entrambi il 27 di ogni mese.
+            </div>
+            <div class="setup-row" style="margin-bottom: 12px;">
+                <div style="font-weight: 600; font-size: 14.5px;">Cifra mensile</div>
+                <div class="setup-input-wrap">
+                    <input type="number" id="monthlyAmountInput" min="1" max="99999" placeholder="100" inputmode="numeric">
+                    <span style="color: var(--text-muted); font-weight: 600;">€</span>
+                </div>
+            </div>
+            <div class="setup-row" style="margin-bottom: 16px;">
+                <div style="font-weight: 600; font-size: 14.5px;">Mese di inizio</div>
+                <div class="setup-input-wrap">
+                    <input type="month" id="monthlyStartInput" style="font-size: 15px;">
+                </div>
+            </div>
+            <button class="btn-extract" style="width: 100%; justify-content: center;" onclick="startMonthly()">Avvia</button>
+        </div>
+
+        <!-- Riepilogo -->
+        <div class="setup-card" id="monthlyActive" style="display: none;">
+            <div style="font-weight: 600; font-size: 16px; margin-bottom: 6px;">Versamenti mensili</div>
+            <div style="font-size: 13px; color: var(--text-muted); line-height: 1.45;" id="monthlySummary"></div>
+        </div>
+        <div class="bento-grid" id="monthlyTotals" style="display: none;">
+            <div class="bento-card tint-mint">
+                <div class="bento-label">Versato (mensili)</div>
+                <div class="bento-value" id="monthlyPaidDisplay">0 €</div>
+            </div>
+            <div class="bento-card tint-peach">
+                <div class="bento-label">Da versare (mensili)</div>
+                <div class="bento-value" id="monthlyPendingDisplay">0 €</div>
+            </div>
+        </div>
+        <div id="monthlyList"></div>
+    </section>
+
+    <!-- VIEW 4: SNOOPY DOGGY DOG -->
+    <section id="view-snoopy" class="view">
+        <!-- Configurazione iniziale (visibile solo se snoop è null) -->
+        <div class="setup-card" id="snoopySetup">
+            <div style="font-weight: 600; font-size: 16px; margin-bottom: 4px;">Configura Snoopy doggy dog</div>
+            <div style="font-size: 12.5px; color: var(--text-muted); line-height: 1.45; margin-bottom: 14px;">
+                Imposta il capitale iniziale in grammi e il giorno settimanale di prelievo.
+            </div>
+            <div class="setup-row" style="margin-bottom: 12px;">
+                <div style="font-weight: 600; font-size: 14.5px;">Capitale iniziale</div>
+                <div class="setup-input-wrap">
+                    <input type="number" id="snoopyCapitalInput" min="1" max="99999" step="1" placeholder="20" inputmode="numeric">
+                    <span style="color: var(--text-muted); font-weight: 600;">g</span>
+                </div>
+            </div>
+            <div class="setup-row" style="margin-bottom: 16px;">
+                <div style="font-weight: 600; font-size: 14.5px;">Giorno di prelievo</div>
+                <div class="setup-input-wrap" style="width: 145px;">
+                    <select id="snoopyDayInput">
+                        <option value="0">Lunedì</option>
+                        <option value="1">Martedì</option>
+                        <option value="2">Mercoledì</option>
+                        <option value="3">Giovedì</option>
+                        <option value="4" selected>Venerdì</option>
+                        <option value="5">Sabato</option>
+                        <option value="6">Domenica</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn-extract" style="width: 100%; justify-content: center;" onclick="startSnoopy()">Avvia</button>
+        </div>
+
+        <!-- Sezione operativa -->
+        <div id="snoopyActive" style="display: none;">
+            <div class="snoopy-hero" id="snoopyHero">
+                <div class="snoopy-status-row">
+                    <span class="snoopy-tag">Residuo disponibile</span>
+                    <span class="snoopy-pill-status" id="snoopyStatusBadge">Attivo</span>
+                </div>
+                <div class="snoopy-residual" id="snoopyResidualDisplay">0 g</div>
+                <div class="snoopy-meta" id="snoopyMetaDisplay">Giorno prelievo: Venerdì · Prelevato: 0 g</div>
+
+                <div class="snoopy-quote-box">
+                    <div class="snoopy-quote-title">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                        </svg>
+                        <span>Snoop vibes</span>
+                    </div>
+                    <div class="snoopy-quote-text" id="snoopyQuoteText"></div>
+                </div>
+            </div>
+
+            <!-- Controllo prelievo (residuo > 0) -->
+            <div class="setup-card" id="snoopyWithdrawCard">
+                <div style="font-weight: 600; font-size: 14.5px; margin-bottom: 4px;">Nuovo prelievo</div>
+                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;" id="snoopyWithdrawHint">
+                    Consentito un solo prelievo al giorno (solo grammi interi).
+                </div>
+                <div class="snoopy-action-row">
+                    <div class="setup-input-wrap">
+                        <input type="number" id="snoopyWithdrawInput" min="1" step="1" placeholder="1" inputmode="numeric">
+                        <span style="color: var(--text-muted); font-weight: 600;">g</span>
+                    </div>
+                    <button class="btn-extract" id="snoopyWithdrawBtn" onclick="handleSnoopyWithdraw()">Preleva</button>
+                </div>
+            </div>
+
+            <!-- Controllo rifornimento (residuo === 0) -->
+            <div class="setup-card" id="snoopyRefillCard" style="display: none;">
+                <div style="font-weight: 600; font-size: 14.5px; color: #9E2424; margin-bottom: 4px;">Esaurito — Rifornimento</div>
+                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+                    Il residuo è a 0 g. Inserisci nuovi grammi per ricaricare mantenendo lo storico.
+                </div>
+                <div class="snoopy-action-row">
+                    <div class="setup-input-wrap">
+                        <input type="number" id="snoopyRefillInput" min="1" max="99999" step="1" placeholder="20" inputmode="numeric">
+                        <span style="color: var(--text-muted); font-weight: 600;">g</span>
+                    </div>
+                    <button class="btn-extract btn-refill" onclick="handleSnoopyRefill()">Rifornimento</button>
+                </div>
+            </div>
+
+            <div class="bento-grid">
+                <div class="bento-card tint-mint">
+                    <div class="bento-label">Capitale cumulativo</div>
+                    <div class="bento-value" id="snoopyCapitalTotalDisplay">0 g</div>
+                </div>
+                <div class="bento-card tint-peach">
+                    <div class="bento-label">Totale prelevato</div>
+                    <div class="bento-value" id="snoopyWithdrawnTotalDisplay">0 g</div>
+                </div>
+            </div>
+
+            <div class="history-list" id="snoopyList"></div>
+        </div>
+    </section>
+
+    <!-- VIEW 5: IMPOSTAZIONI (dati, backup e reset) -->
+    <section id="view-settings" class="view">
+        <div class="data-card" style="margin-top: 0;">
+            <h4>Dati e backup</h4>
+            <p>I dati restano su questo dispositivo. Esporta un file di backup per salvarli o per passarli all'altro telefono.</p>
+            <div class="data-actions">
+                <button class="btn-soft" onclick="exportData()">Esporta JSON</button>
+                <button class="btn-soft" onclick="document.getElementById('importFile').click()">Importa JSON</button>
+                <button class="btn-soft full" id="undoBtn" onclick="startUndoLast()">Annulla ultima estrazione</button>
+            </div>
+            <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="handleImportFile(event)">
+        </div>
+
+        <div class="danger-zone">
+            <button class="btn-reset" onclick="openResetModal()">Azzera contatore e ricomincia</button>
+            <button class="btn-reset" id="resetSnoopyBtn" onclick="openSnoopyResetModal()">Azzera Snoopy doggy dog</button>
+            <button class="btn-reset strong" onclick="openFullResetModal()">Reset totale</button>
+        </div>
+    </section>
+</div>
+
+<!-- Floating Nav -->
+<nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-extract" onclick="switchView('extract')" aria-label="Estrazione">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>
+            <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>
+        </svg>
+        <span class="nav-label">Estrazione</span>
+    </button>
+    <button class="nav-btn" id="nav-history" onclick="switchView('history')" aria-label="Storico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+        </svg>
+        <span class="nav-label">Storico</span>
+    </button>
+    <button class="nav-btn" id="nav-monthly" onclick="switchView('monthly')" aria-label="Mensili">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="5" width="17" height="15" rx="3"/>
+            <path d="M3.5 10h17"/>
+            <path d="M8 3v4"/>
+            <path d="M16 3v4"/>
+        </svg>
+        <span class="nav-label">Mensili</span>
+    </button>
+    <button class="nav-btn" id="nav-snoopy" onclick="switchView('snoopy')" aria-label="Snoopy doggy dog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+        </svg>
+        <span class="nav-label">Snoopy</span>
+    </button>
+    <button class="nav-btn" id="nav-settings" onclick="switchView('settings')" aria-label="Impostazioni">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+        </svg>
+        <span class="nav-label">Impostazioni</span>
+    </button>
+</nav>
+
+<!-- Modale di conferma (usata da reset, import, annulla estrazione) -->
+<div class="modal-backdrop" id="confirmModal">
+    <div class="modal-card">
+        <div class="modal-step" id="confirmStep"></div>
+        <h3 id="confirmTitle"></h3>
+        <p id="confirmText"></p>
+        <div class="modal-actions">
+            <button class="btn-cancel" id="confirmCancel">Annulla</button>
+            <button id="confirmOk" class="btn-confirm-danger">Conferma</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    const STORAGE_KEY = 'save52_ale_marlene_v1';
+    const DEFAULT_MAX = 100;
+
+    let state = {
+        maxAmount: DEFAULT_MAX,
+        extractions: [], // { id, amount, date, ale: bool, marlene: bool, fact: string }
+        monthly: null, // null | { startMonth, amountChanges: [{from, amount}], payments: {} }
+        snoop: null // null | { capital, withdrawDay, withdrawals: [{id, dayKey, date, dayOfWeek, grams, early}], lastQuote }
+    };
+
+    let currentFilter = 'all';
+    let isAnimating = false;
+
+    const SPECIAL_FACTS = {
+        1: "È l'unico numero che non è né primo né composto, ed è l'elemento neutro della moltiplicazione.",
+        7: "È il numero più scelto al mondo quando si chiede a qualcuno di pensare a un numero tra 1 e 10.",
+        13: "È un numero di Fibonacci, un numero primo e il numero di Lune piene in alcuni anni solari.",
+        21: "È il numero di puntini su un classico dado a sei facce (1+2+3+4+5+6).",
+        24: "È il numero di carati dell'oro puro al 100%.",
+        27: "È il cubo perfetto di 3 (3 × 3 × 3) e il numero di ossa nella mano umana.",
+        33: "È il numero di giri al minuto di un disco in vinile LP.",
+        42: "Secondo 'Guida galattica per gli autostoppisti', è la risposta alla domanda fondamentale sulla vita, l'universo e tutto quanto.",
+        49: "È il quadrato perfetto di 7 (7 × 7) e il numero atomico dell'Indio.",
+        50: "In numeri romani si scrive semplicemente 'L'.",
+        51: "È il numero atomico dell'Antimonio ed è il prodotto di 3 × 17.",
+        52: "È esattamente il numero di settimane in un anno e il numero di carte in un mazzo francese (senza jolly).",
+        53: "È il numero iconico del Maggiolino Herbie nel cinema Disney.",
+        54: "È il numero di quadrati colorati su un classico Cubo di Rubik 3×3.",
+        55: "È la somma dei primi 10 numeri naturali (da 1 a 10) ed è un numero di Fibonacci.",
+        56: "È il numero di firme sulla Dichiarazione d'Indipendenza degli Stati Uniti.",
+        57: "È il numero reso celebre dalle '57 varietà' delle salse Heinz.",
+        58: "È il numero atomico del Cerio, uno degli elementi delle cosiddette terre rare.",
+        60: "È la base del sistema sessagesimale inventato dagli antichi Babilonesi, motivo per cui abbiamo 60 secondi e 60 minuti.",
+        64: "È il numero di caselle di una scacchiera e il cubo di 4 (nonché quadrato di 8).",
+        65: "È la costante magica di un quadrato magico 5×5.",
+        66: "La Route 66 è la più celebre autostrada storica degli Stati Uniti, lunga quasi 4.000 km.",
+        67: "È un numero primo irregolare e il numero atomico dell'Olmio.",
+        68: "Il 1968 è stato l'anno dei grandi movimenti culturali e giovanili in tutto il mondo.",
+        69: "È l'unico numero il cui quadrato (4761) e il cui cubo (328509) contengono insieme tutte le cifre da 0 a 9 una sola volta.",
+        70: "Nel 70 d.C. fu completato l'inizio della costruzione del Colosseo a Roma sotto l'imperatore Vespasiano.",
+        71: "È un numero primo permutabile: anche invertendo le sue cifre (17) si ottiene un numero primo.",
+        72: "Secondo la 'Regola del 72' in finanza, dividendo 72 per il tasso di interesse annuo sai in quanti anni raddoppia un capitale.",
+        73: "È il 21° numero primo, il suo speculare 37 è il 12°, e in binario (1001001) è palindromo. Il numero preferito di Sheldon Cooper.",
+        74: "È il numero atomico del Tungsteno, il metallo con il punto di fusione più alto in assoluto (3.422 °C).",
+        75: "È la percentuale equivalente a tre quarti (3/4) e celebra le nozze di diamante.",
+        76: "La cometa di Halley torna visibile dalla Terra ogni 75-76 anni circa.",
+        77: "È il numero atomico dell'Iridio, uno dei metalli più densi e più rari della crosta terrestre.",
+        78: "È il numero totale di carte in un mazzo tradizionale di Tarocchi.",
+        79: "È il numero atomico dell'Oro (Au) nella tavola periodica.",
+        80: "È il numero di giorni impiegati da Phileas Fogg per fare il giro del mondo nel romanzo di Jules Verne.",
+        81: "È il quadrato di 9 (9 × 9) ed è divisibile per la somma delle sue cifre (8+1=9).",
+        82: "È il numero atomico del Piombo, l'elemento stabile più pesante della tavola periodica.",
+        83: "Nel 1983 è nato ufficialmente Internet con l'adozione del protocollo TCP/IP.",
+        84: "È il numero di anni terrestri che impiega il pianeta Urano per compiere un'orbita completa intorno al Sole.",
+        85: "È un numero semiprimo (5 × 17) e in binario si scrive con un'alternanza perfetta: 1010101.",
+        86: "In gergo americano ('to eighty-six'), significa esaurito o eliminato dal menu di un ristorante.",
+        87: "È la somma dei quadrati dei primi quattro numeri primi (2² + 3² + 5² + 7² = 4 + 9 + 25 + 49).",
+        88: "È il numero di tasti di un pianoforte moderno standard e il numero di costellazioni ufficiali nel cielo.",
+        89: "È un numero di Fibonacci ed è anche un numero primo.",
+        90: "È l'angolo perfetto in gradi di un angolo retto e la durata regolamentare di una partita di calcio.",
+        91: "È il tredicesimo numero triangolare (la somma di tutti i numeri da 1 a 13).",
+        92: "È il numero atomico dell'Uranio, l'elemento naturale più pesante presente sulla Terra.",
+        93: "La distanza media tra la Terra e il Sole è di circa 93 milioni di miglia.",
+        94: "È un numero di Smith: la somma delle sue cifre (9+4=13) è uguale alla somma delle cifre dei suoi fattori primi (2 e 47 -> 2+4+7=13).",
+        95: "Nel 1995 è stato lanciato Windows 95, che ha introdotto per la prima volta il tasto 'Start'.",
+        96: "È il numero di ore in esattamente 4 giorni interi.",
+        97: "È il più grande numero primo a due cifre.",
+        98: "È il numero di gradi Fahrenheit (98,6 °F) della temperatura corporea umana media.",
+        99: "È il più grande numero naturale a due cifre e il numero di maglia ritirato in tutta la NHL in onore di Wayne Gretzky.",
+        100: "È il quadrato di 10, la base delle percentuali e il punto di ebollizione dell'acqua in gradi Celsius.",
+        101: "In ambito universitario indica un corso introduttivo di base ('101'), ed è il più piccolo numero palindromo a 3 cifre.",
+        108: "È considerato un numero sacro in molte tradizioni orientali e corrisponde al numero di grani di un mala.",
+        111: "È un numero 'repunit' (composto solo da cifre 1) ed è la costante magica di un quadrato magico 6×6.",
+        120: "È il fattoriale di 5 (5! = 5 × 4 × 3 × 2 × 1 = 120).",
+        144: "È una 'grossa' (una dozzina di dozzine, 12 × 12) ed è il 12° numero di Fibonacci.",
+        150: "Nel 2011 l'Italia ha festeggiato i 150 anni dall'Unità d'Italia.",
+        200: "In numeri romani si scrive 'CC' ed è il doppio di 100."
+    };
+
+    function isPrime(n) {
+        if (n <= 1) return false;
+        if (n <= 3) return true;
+        if (n % 2 === 0 || n % 3 === 0) return false;
+        for (let i = 5; i * i <= n; i += 6) {
+            if (n % i === 0 || n % (i + 2) === 0) return false;
+        }
+        return true;
+    }
+
+    function isFibonacci(n) {
+        const isPerfectSquare = x => {
+            const s = Math.floor(Math.sqrt(x));
+            return s * s === x;
+        };
+        return isPerfectSquare(5 * n * n + 4) || isPerfectSquare(5 * n * n - 4);
+    }
+
+    function toRoman(num) {
+        if (num > 3999) return num;
+        const map = [
+            [1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'],
+            [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'],
+            [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']
+        ];
+        let res = '';
+        for (const [val, sym] of map) {
+            while (num >= val) { res += sym; num -= val; }
+        }
+        return res;
+    }
+
+    function getCuriosity(n) {
+        if (SPECIAL_FACTS[n]) return SPECIAL_FACTS[n];
+
+        const props = [];
+        const sqrt = Math.sqrt(n);
+        const cbrt = Math.cbrt(n);
+        const str = n.toString();
+        const isPal = str.length > 1 && str === str.split('').reverse().join('');
+        const digitSum = str.split('').reduce((a, b) => a + Number(b), 0);
+
+        if (isPrime(n)) props.push("è un numero primo (divisibile solo per 1 e per se stesso)");
+        if (Number.isInteger(sqrt)) props.push(`è il quadrato perfetto di ${sqrt}`);
+        if (Number.isInteger(Math.round(cbrt)) && Math.round(cbrt) ** 3 === n) props.push(`è il cubo perfetto di ${Math.round(cbrt)}`);
+        if (isFibonacci(n)) props.push("appartiene alla celebre sequenza di Fibonacci");
+        if (isPal) props.push("è un numero palindromo: si legge uguale da sinistra a destra e viceversa");
+
+        if (props.length > 0) {
+            return `Il numero ${n} ${props.join(" e ")}. In numeri romani si scrive ${toRoman(n)}.`;
+        }
+
+        if (n % 10 === 0) {
+            return `Il numero ${n} è un multiplo tondo di 10. In codice binario si scrive ${n.toString(2)} e in numeri romani è ${toRoman(n)}.`;
+        }
+
+        return `La somma delle cifre di ${n} dà ${digitSum}. In numeri romani si scrive ${toRoman(n)} e in linguaggio binario corrisponde a ${n.toString(2)}.`;
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    /* ---------- Validazione dati (storage e import) ---------- */
+    function validateData(raw) {
+        let d = raw;
+        if (d && typeof d === 'object' && d.data && typeof d.data === 'object') d = d.data;
+        if (!d || typeof d !== 'object') return null;
+        if (!Number.isInteger(d.maxAmount) || d.maxAmount < 52 || d.maxAmount > 9999) return null;
+        if (!Array.isArray(d.extractions) || d.extractions.length > 52) return null;
+
+        const min = d.maxAmount - 51;
+        const seen = new Set();
+        const clean = [];
+
+        for (const e of d.extractions) {
+            if (!e || !Number.isInteger(e.amount) || e.amount < min || e.amount > d.maxAmount || seen.has(e.amount)) {
+                return null;
+            }
+            seen.add(e.amount);
+            clean.push({
+                id: Number.isFinite(e.id) ? e.id : Date.now() + clean.length,
+                amount: e.amount,
+                date: typeof e.date === 'string' ? e.date.slice(0, 30) : '',
+                ale: !!e.ale,
+                marlene: !!e.marlene,
+                fact: typeof e.fact === 'string' ? e.fact.slice(0, 400) : getCuriosity(e.amount)
+            });
+        }
+        const monthly = validateMonthly(d.monthly);
+        if (monthly === false) return null;
+        const snoop = validateSnoop(d.snoop);
+        if (snoop === false) return null;
+        return { maxAmount: d.maxAmount, extractions: clean, monthly, snoop };
+    }
+
+    /* Valida la sezione mensili: null se assente, false se non valida */
+    const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+    const DAY_KEY_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+
+    function validateMonthly(m) {
+        if (m === undefined || m === null) return null;
+        if (typeof m !== 'object' || !MONTH_RE.test(m.startMonth)) return false;
+        if (!Array.isArray(m.amountChanges) || m.amountChanges.length === 0) return false;
+        const changes = [];
+        for (const c of m.amountChanges) {
+            if (!c || !MONTH_RE.test(c.from) || !Number.isInteger(c.amount) || c.amount < 1 || c.amount > 99999) return false;
+            changes.push({ from: c.from, amount: c.amount });
+        }
+        const payments = {};
+        if (m.payments && typeof m.payments === 'object') {
+            for (const k of Object.keys(m.payments)) {
+                if (!MONTH_RE.test(k)) return false;
+                const v = m.payments[k] || {};
+                payments[k] = { ale: !!v.ale, marlene: !!v.marlene };
+            }
+        }
+        return { startMonth: m.startMonth, amountChanges: changes, payments };
+    }
+
+    /* Valida la sezione Snoopy doggy dog: null se assente, false se non valida */
+    function validateSnoop(s) {
+        if (s === undefined || s === null) return null;
+        if (typeof s !== 'object') return false;
+        if (!Number.isInteger(s.capital) || s.capital < 1 || s.capital > 9999999) return false;
+        if (!Number.isInteger(s.withdrawDay) || s.withdrawDay < 0 || s.withdrawDay > 6) return false;
+        if (!Array.isArray(s.withdrawals)) return false;
+
+        let totalWithdrawn = 0;
+        const seenDays = new Set();
+        const cleanWithdrawals = [];
+
+        for (const w of s.withdrawals) {
+            if (!w || typeof w !== 'object') return false;
+            if (!Number.isInteger(w.grams) || w.grams < 1 || w.grams > 99999) return false;
+            if (!Number.isInteger(w.dayOfWeek) || w.dayOfWeek < 0 || w.dayOfWeek > 6) return false;
+            const dayKey = typeof w.dayKey === 'string' && DAY_KEY_RE.test(w.dayKey) ? w.dayKey : null;
+            if (dayKey) {
+                if (seenDays.has(dayKey)) return false;
+                seenDays.add(dayKey);
+            }
+            totalWithdrawn += w.grams;
+            cleanWithdrawals.push({
+                id: Number.isFinite(w.id) ? w.id : Date.now() + cleanWithdrawals.length,
+                dayKey: dayKey || '',
+                date: typeof w.date === 'string' ? w.date.slice(0, 30) : '',
+                dayOfWeek: w.dayOfWeek,
+                grams: w.grams,
+                early: !!w.early
+            });
+        }
+
+        if (totalWithdrawn > s.capital) return false;
+
+        return {
+            capital: s.capital,
+            withdrawDay: s.withdrawDay,
+            withdrawals: cleanWithdrawals,
+            lastQuote: typeof s.lastQuote === 'string' ? s.lastQuote.slice(0, 400) : SNOOP_WELCOME_QUOTE
+        };
+    }
+
+    function loadState() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const valid = validateData(JSON.parse(saved));
+                if (valid) state = valid;
+                else console.error("Dati salvati non validi: uso lo stato iniziale");
+            }
+        } catch (e) {
+            console.error("Errore lettura storage", e);
+        }
+    }
+
+    function saveState() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+            console.error("Errore salvataggio storage", e);
+            showToast("Impossibile salvare i dati su questo dispositivo");
+        }
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    /* ---------- Modale di conferma a passi ---------- */
+    function askConfirm(steps, onDone) {
+        const modal = document.getElementById('confirmModal');
+        const okBtn = document.getElementById('confirmOk');
+        const cancelBtn = document.getElementById('confirmCancel');
+        let i = 0;
+
+        function close() {
+            modal.classList.remove('open');
+            okBtn.onclick = null;
+            cancelBtn.onclick = null;
+        }
+
+        function show() {
+            const s = steps[i];
+            document.getElementById('confirmStep').textContent = steps.length > 1 ? `Passaggio ${i + 1} di ${steps.length}` : '';
+            document.getElementById('confirmTitle').textContent = s.title;
+            document.getElementById('confirmText').textContent = s.text || '';
+            okBtn.textContent = s.ok || 'Conferma';
+            okBtn.className = s.neutral ? 'btn-confirm-neutral' : 'btn-confirm-danger';
+            cancelBtn.textContent = s.cancel || 'Annulla';
+            modal.classList.add('open');
+        }
+
+        okBtn.onclick = () => {
+            i++;
+            if (i >= steps.length) {
+                close();
+                onDone();
+            } else {
+                show();
+            }
+        };
+        cancelBtn.onclick = close;
+        show();
+    }
+
+    /* ---------- Logica principale ---------- */
+    function getAvailableNumbers() {
+        const min = state.maxAmount - 51;
+        const max = state.maxAmount;
+        const used = new Set(state.extractions.map(e => e.amount));
+        const available = [];
+        for (let i = min; i <= max; i++) {
+            if (!used.has(i)) available.push(i);
+        }
+        return available;
+    }
+
+    function updateMaxSetting() {
+        if (state.extractions.length > 0) return;
+        const input = document.getElementById('maxInput');
+        let val = parseInt(input.value, 10);
+        if (isNaN(val) || val < 52) {
+            val = 52;
+            input.value = 52;
+        }
+        if (val > 9999) {
+            val = 9999;
+            input.value = 9999;
+        }
+        state.maxAmount = val;
+        saveState();
+        renderUI();
+    }
+
+    function handleExtract() {
+        if (isAnimating) return;
+        const available = getAvailableNumbers();
+        if (available.length === 0) return;
+
+        isAnimating = true;
+        const btn = document.getElementById('extractBtn');
+        const display = document.getElementById('numberDisplay');
+        btn.disabled = true;
+
+        const min = state.maxAmount - 51;
+        const max = state.maxAmount;
+        let ticks = 0;
+        const totalTicks = 16;
+
+        const interval = setInterval(() => {
+            const fake = Math.floor(Math.random() * (max - min + 1)) + min;
+            display.textContent = `${fake} €`;
+            ticks++;
+
+            if (ticks >= totalTicks) {
+                clearInterval(interval);
+                const chosen = available[Math.floor(Math.random() * available.length)];
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('it-IT', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+
+                const entry = {
+                    id: Date.now(),
+                    amount: chosen,
+                    date: dateStr,
+                    ale: false,
+                    marlene: false,
+                    fact: getCuriosity(chosen)
+                };
+
+                state.extractions.unshift(entry);
+                saveState();
+                isAnimating = false;
+                renderUI();
+                playLanding();
+            }
+        }, 45);
+    }
+
+    function playLanding() {
+        const display = document.getElementById('numberDisplay');
+        const hero = document.getElementById('heroCard');
+        display.classList.remove('land');
+        hero.classList.remove('pulse');
+        void display.offsetWidth; // riavvia l'animazione
+        display.classList.add('land');
+        hero.classList.add('pulse');
+        setTimeout(() => {
+            display.classList.remove('land');
+            hero.classList.remove('pulse');
+        }, 1100);
+    }
+
+    function toggleCheck(id, person) {
+        const item = state.extractions.find(e => e.id === id);
+        if (!item) return;
+        item[person] = !item[person];
+        saveState();
+        renderUI();
+    }
+
+    function setFilter(filter, el) {
+        currentFilter = filter;
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        renderHistory();
+    }
+
+    function switchView(viewName) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+        document.getElementById(`view-${viewName}`).classList.add('active');
+        document.getElementById(`nav-${viewName}`).classList.add('active');
+    }
+
+    function fmtPct(value) {
+        return value.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+    }
+
+    function renderUI() {
+        const count = state.extractions.length;
+        const min = state.maxAmount - 51;
+        const max = state.maxAmount;
+
+        document.getElementById('headerProgress').textContent = `${count} / 52`;
+
+        const maxInput = document.getElementById('maxInput');
+        maxInput.value = state.maxAmount;
+        maxInput.disabled = count > 0;
+        document.getElementById('rangeText').textContent = `Range: ${min} € – ${max} €`;
+        document.getElementById('lockNote').textContent = count > 0
+            ? "Bloccato: sfida in corso. Azzera dallo storico per cambiare cifra."
+            : "Puoi modificare la cifra massima finché non fai la prima estrazione.";
+
+        const singleTarget = (52 * (min + max)) / 2;
+        const coupleTarget = singleTarget * 2;
+        document.getElementById('targetTotalDisplay').textContent = `${coupleTarget.toLocaleString('it-IT')} €`;
+        document.getElementById('targetSingleHint').textContent = `${singleTarget.toLocaleString('it-IT')} € a testa`;
+
+        let extractedCouple = 0;
+        let depositedReal = 0;
+
+        state.extractions.forEach(item => {
+            extractedCouple += item.amount * 2;
+            if (item.ale) depositedReal += item.amount;
+            if (item.marlene) depositedReal += item.amount;
+        });
+
+        const pendingReal = extractedCouple - depositedReal;
+
+        document.getElementById('homeDepositedDisplay').textContent = `${depositedReal.toLocaleString('it-IT')} €`;
+        document.getElementById('homePendingHint').textContent = `${pendingReal.toLocaleString('it-IT')} € da versare`;
+        document.getElementById('histDeposited').textContent = `${depositedReal.toLocaleString('it-IT')} €`;
+        document.getElementById('histExtracted').textContent = `${extractedCouple.toLocaleString('it-IT')} €`;
+
+        // Barra di progresso
+        const pctExtracted = coupleTarget > 0 ? (extractedCouple / coupleTarget) * 100 : 0;
+        const pctDeposited = coupleTarget > 0 ? (depositedReal / coupleTarget) * 100 : 0;
+        document.getElementById('pctExtracted').textContent = fmtPct(pctExtracted);
+        document.getElementById('pctDeposited').textContent = fmtPct(pctDeposited);
+        document.getElementById('barExtracted').style.width = `${Math.min(pctExtracted, 100)}%`;
+        document.getElementById('barDeposited').style.width = `${Math.min(pctDeposited, 100)}%`;
+        document.getElementById('barKnob').style.left = `${Math.min(pctDeposited, 100)}%`;
+
+        const extractBtn = document.getElementById('extractBtn');
+        if (count === 0) {
+            document.getElementById('heroStatusLabel').textContent = "Pronti a risparmiare";
+            document.getElementById('numberDisplay').textContent = "-- €";
+            document.getElementById('curiosityText').textContent = "Imposta la cifra massima qui sotto e premi il pulsante per estrarre la vostra prima quota settimanale.";
+            extractBtn.disabled = false;
+            extractBtn.innerHTML = `Estrai quota <span>→</span>`;
+        } else {
+            const latest = state.extractions[0];
+            document.getElementById('heroStatusLabel').textContent = `Ultima estrazione · ${latest.date}`;
+            document.getElementById('numberDisplay').textContent = `${latest.amount} €`;
+            document.getElementById('curiosityText').textContent = latest.fact;
+
+            if (count >= 52) {
+                extractBtn.disabled = true;
+                extractBtn.textContent = "Sfida completata! 🎉";
+            } else {
+                extractBtn.disabled = false;
+                extractBtn.innerHTML = `Estrai nuova quota <span>→</span>`;
+            }
+        }
+
+        document.getElementById('undoBtn').disabled = count === 0;
+        document.getElementById('resetSnoopyBtn').disabled = !state.snoop;
+
+        renderHistory();
+        renderMonthly();
+        renderSnoopy();
+    }
+
+    /* ---------- Mensili ---------- */
+    const MONTH_NAMES = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+
+    function currentMonthStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function monthLabel(ym) {
+        const [y, m] = ym.split('-');
+        return `${MONTH_NAMES[Number(m) - 1]} ${y}`;
+    }
+
+    function renderMonthly() {
+        const setup = document.getElementById('monthlySetup');
+        const active = document.getElementById('monthlyActive');
+        const startInput = document.getElementById('monthlyStartInput');
+        if (!state.monthly) {
+            setup.style.display = '';
+            active.style.display = 'none';
+            if (!startInput.value) startInput.value = currentMonthStr();
+            startInput.max = currentMonthStr();
+            renderMonthlyTotals();
+            renderMonthlyList();
+            return;
+        }
+        setup.style.display = 'none';
+        active.style.display = '';
+        const last = state.monthly.amountChanges[state.monthly.amountChanges.length - 1];
+        document.getElementById('monthlySummary').textContent = `${last.amount.toLocaleString('it-IT')} € al mese a testa, dal ${monthLabel(state.monthly.startMonth)}.`;
+        renderMonthlyTotals();
+        renderMonthlyList();
+    }
+
+    const yearOpen = {}; // anno -> true/false (solo in memoria)
+
+    function getMonthAmount(ym) {
+        let amount = 0;
+        for (const c of state.monthly.amountChanges) {
+            if (c.from <= ym) amount = c.amount;
+        }
+        return amount;
+    }
+
+    // Mesi da startMonth al mese corrente, dal più recente al più vecchio
+    function getMonthsList() {
+        const list = [];
+        const end = currentMonthStr();
+        let [y, m] = state.monthly.startMonth.split('-').map(Number);
+        let ym = state.monthly.startMonth;
+        while (ym <= end) {
+            list.push(ym);
+            m++;
+            if (m > 12) { m = 1; y++; }
+            ym = `${y}-${String(m).padStart(2, '0')}`;
+        }
+        return list.reverse();
+    }
+
+    function toggleMonthlyCheck(ym, person) {
+        if (!state.monthly) return;
+        const pay = state.monthly.payments[ym] || { ale: false, marlene: false };
+        pay[person] = !pay[person];
+        state.monthly.payments[ym] = pay;
+        saveState();
+        renderMonthly();
+    }
+
+    function renderMonthlyTotals() {
+        const box = document.getElementById('monthlyTotals');
+        if (!state.monthly) { box.style.display = 'none'; return; }
+        let due = 0, paid = 0;
+        getMonthsList().forEach(ym => {
+            const a = getMonthAmount(ym);
+            const pay = state.monthly.payments[ym] || {};
+            due += a * 2;
+            if (pay.ale) paid += a;
+            if (pay.marlene) paid += a;
+        });
+        box.style.display = '';
+        document.getElementById('monthlyPaidDisplay').textContent = `${paid.toLocaleString('it-IT')} €`;
+        document.getElementById('monthlyPendingDisplay').textContent = `${(due - paid).toLocaleString('it-IT')} €`;
+    }
+
+    function toggleYear(year) {
+        const cur = currentMonthStr().slice(0, 4);
+        const isOpen = year in yearOpen ? yearOpen[year] : year === cur;
+        yearOpen[year] = !isOpen;
+        renderMonthlyList();
+    }
+
+    function renderMonthlyList() {
+        const box = document.getElementById('monthlyList');
+        if (!state.monthly) { box.innerHTML = ''; return; }
+
+        const nowYm = currentMonthStr();
+        const curYear = nowYm.slice(0, 4);
+        const byYear = {};
+        getMonthsList().forEach(ym => {
+            const y = ym.slice(0, 4);
+            (byYear[y] = byYear[y] || []).push(ym);
+        });
+
+        const years = Object.keys(byYear).sort().reverse();
+        box.innerHTML = years.map(y => {
+            let due = 0, paid = 0;
+            byYear[y].forEach(ym => {
+                const a = getMonthAmount(ym);
+                const pay = state.monthly.payments[ym] || {};
+                due += a * 2;
+                if (pay.ale) paid += a;
+                if (pay.marlene) paid += a;
+            });
+            const isOpen = y in yearOpen ? yearOpen[y] : y === curYear;
+
+            const rows = byYear[y].map(ym => {
+                const a = getMonthAmount(ym);
+                const mIdx = Number(ym.slice(5)) - 1;
+                const isCur = ym === nowYm;
+                const pay = state.monthly.payments[ym] || {};
+                const bothDone = !!(pay.ale && pay.marlene);
+                return `
+                    <div class="history-item tint-${mIdx % 4} ${bothDone ? 'completed' : ''} ${isCur ? 'current-month' : ''}">
+                        <div class="item-main">
+                            <div class="item-icon">${bothDone ? '✓' : '€'}</div>
+                            <div class="item-left">
+                                <div class="item-amount">${a.toLocaleString('it-IT')} €</div>
+                                <div class="item-date">27 ${MONTH_NAMES[mIdx]} · Tot. ${(a * 2).toLocaleString('it-IT')} €${isCur ? '<span class="month-badge">Questo mese</span>' : ''}</div>
+                            </div>
+                        </div>
+                        <div class="item-checks">
+                            <div class="check-pill ${pay.ale ? 'checked' : ''}" onclick="toggleMonthlyCheck('${ym}', 'ale')">
+                                <div class="check-box">${pay.ale ? '✓' : ''}</div>
+                                Ale
+                            </div>
+                            <div class="check-pill ${pay.marlene ? 'checked' : ''}" onclick="toggleMonthlyCheck('${ym}', 'marlene')">
+                                <div class="check-box">${pay.marlene ? '✓' : ''}</div>
+                                Marlene
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            return `
+                <div class="year-block ${isOpen ? 'open' : ''}">
+                    <button class="year-header" onclick="toggleYear('${y}')">
+                        <div>
+                            <div class="year-title">${y}</div>
+                            <div class="year-sub">Versato ${paid.toLocaleString('it-IT')} € / ${due.toLocaleString('it-IT')} €</div>
+                        </div>
+                        <svg class="year-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                    </button>
+                    <div class="year-body">${rows}</div>
+                </div>`;
+        }).join('');
+    }
+
+    function startMonthly() {
+        const amount = Number(document.getElementById('monthlyAmountInput').value);
+        const start = document.getElementById('monthlyStartInput').value;
+        if (!Number.isInteger(amount) || amount < 1 || amount > 99999) {
+            showToast('Inserisci una cifra intera tra 1 e 99.999 €');
+            return;
+        }
+        if (!MONTH_RE.test(start)) {
+            showToast('Scegli il mese di inizio');
+            return;
+        }
+        if (start > currentMonthStr()) {
+            showToast('Il mese di inizio non può essere nel futuro');
+            return;
+        }
+        state.monthly = { startMonth: start, amountChanges: [{ from: start, amount }], payments: {} };
+        saveState();
+        renderMonthly();
+        showToast('Mensili avviati');
+    }
+
+    /* ---------- Snoopy doggy dog ---------- */
+    const WEEKDAY_NAMES = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
+
+    const SNOOP_WELCOME_QUOTE = "Keep it smooth, fo' shizzle. La scorta è pronta, calma e stile ogni giorno della settimana.";
+
+    const SNOOP_QUOTES = [
+        "La vita è come una brezza di Long Beach: prendila con calma, sorridi e goditi il momento.",
+        "Niente fretta, niente stress: quando il ritmo è giusto tutto fila liscio come l'olio.",
+        "Un passo alla volta, testa alta e stile rilassato: così si gestisce la scorta da veri boss.",
+        "Quando l'atmosfera è buona, anche una giornata qualunque diventa un classico della West Coast.",
+        "Resta fedele al tuo ritmo, tieni il sorriso acceso e lascia che le buone vibrazioni facciano il resto.",
+        "La classe non si misura dalla velocità, ma da quanto resti sereno mentre ti godi il viaggio.",
+        "Oggi il sole splende anche dentro casa: piedi per terra, musica bassa e zero pensieri.",
+        "Chi sa aspettare il momento giusto si gode il doppio della soddisfazione.",
+        "Un po' di chill, un po' di stile e la giornata prende subito la piega migliore.",
+        "Keep it real, keep it cool: ogni grammo ha la sua storia e oggi hai scritto la tua.",
+        "Respira fondo, metti su il tuo pezzo preferito e lascia scorrere la serata senza fretta.",
+        "Dal tramonto sull'oceano fino al salotto di casa, la regola è una sola: zero drammi, solo good vibes."
+    ];
+
+    function pickSnoopQuote(prev) {
+        if (SNOOP_QUOTES.length <= 1) return SNOOP_QUOTES[0];
+        let next = prev;
+        let guard = 0;
+        while (next === prev && guard < 10) {
+            next = SNOOP_QUOTES[Math.floor(Math.random() * SNOOP_QUOTES.length)];
+            guard++;
+        }
+        return next;
+    }
+
+    /* Restituisce l'indice del giorno della settimana con Lunedì = 0 ... Domenica = 6 */
+    function getItalianDayOfWeek(dateObj) {
+        return (dateObj.getDay() + 6) % 7;
+    }
+
+    function getTodayKey(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function getSnoopyStats() {
+        if (!state.snoop) return { capital: 0, withdrawn: 0, residual: 0 };
+        const withdrawn = state.snoop.withdrawals.reduce((sum, w) => sum + w.grams, 0);
+        const residual = Math.max(0, state.snoop.capital - withdrawn);
+        return { capital: state.snoop.capital, withdrawn, residual };
+    }
+
+    function startSnoopy() {
+        const capital = Number(document.getElementById('snoopyCapitalInput').value);
+        const withdrawDay = Number(document.getElementById('snoopyDayInput').value);
+
+        if (!Number.isInteger(capital) || capital < 1 || capital > 99999) {
+            showToast('Inserisci una quantità intera tra 1 e 99.999 g');
+            return;
+        }
+        if (!Number.isInteger(withdrawDay) || withdrawDay < 0 || withdrawDay > 6) {
+            showToast('Seleziona un giorno della settimana valido');
+            return;
+        }
+
+        state.snoop = {
+            capital,
+            withdrawDay,
+            withdrawals: [],
+            lastQuote: SNOOP_WELCOME_QUOTE
+        };
+        saveState();
+        renderUI();
+        showToast('Snoopy doggy dog avviato');
+    }
+
+    function handleSnoopyWithdraw() {
+        if (!state.snoop) return;
+        const { residual } = getSnoopyStats();
+        if (residual <= 0) return;
+
+        const now = new Date();
+        const todayKey = getTodayKey(now);
+        const alreadyToday = state.snoop.withdrawals.some(w => w.dayKey === todayKey);
+        if (alreadyToday) {
+            showToast('Hai già effettuato il prelievo di oggi');
+            return;
+        }
+
+        const input = document.getElementById('snoopyWithdrawInput');
+        const grams = Number(input.value);
+        if (!Number.isInteger(grams) || grams < 1) {
+            showToast('Inserisci una quantità intera di almeno 1 g');
+            return;
+        }
+        if (grams > residual) {
+            showToast(`Non puoi prelevare più del residuo (${residual} g)`);
+            return;
+        }
+
+        const dayOfWeek = getItalianDayOfWeek(now);
+        const early = dayOfWeek < state.snoop.withdrawDay;
+        const dateStr = now.toLocaleDateString('it-IT', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        });
+
+        state.snoop.withdrawals.unshift({
+            id: Date.now(),
+            dayKey: todayKey,
+            date: dateStr,
+            dayOfWeek,
+            grams,
+            early
+        });
+        state.snoop.lastQuote = pickSnoopQuote(state.snoop.lastQuote);
+        input.value = '';
+        saveState();
+        renderUI();
+        showToast(early ? `Prelevati ${grams} g (in anticipo su ${WEEKDAY_NAMES[state.snoop.withdrawDay]})` : `Prelevati ${grams} g`);
+    }
+
+    function handleSnoopyRefill() {
+        if (!state.snoop) return;
+        const { residual } = getSnoopyStats();
+        if (residual > 0) return;
+
+        const input = document.getElementById('snoopyRefillInput');
+        const addGrams = Number(input.value);
+        if (!Number.isInteger(addGrams) || addGrams < 1 || addGrams > 99999) {
+            showToast('Inserisci una quantità intera tra 1 e 99.999 g');
+            return;
+        }
+
+        state.snoop.capital += addGrams;
+        state.snoop.lastQuote = pickSnoopQuote(state.snoop.lastQuote);
+        input.value = '';
+        saveState();
+        renderUI();
+        showToast(`Rifornimento completato: +${addGrams} g`);
+    }
+
+    function renderSnoopy() {
+        const setup = document.getElementById('snoopySetup');
+        const active = document.getElementById('snoopyActive');
+
+        if (!state.snoop) {
+            setup.style.display = '';
+            active.style.display = 'none';
+            return;
+        }
+
+        setup.style.display = 'none';
+        active.style.display = '';
+
+        const { capital, withdrawn, residual } = getSnoopyStats();
+        const isDepleted = residual === 0;
+        const dayName = WEEKDAY_NAMES[state.snoop.withdrawDay];
+
+        const hero = document.getElementById('snoopyHero');
+        hero.classList.toggle('depleted', isDepleted);
+
+        document.getElementById('snoopyStatusBadge').textContent = isDepleted ? 'Esaurito' : `Giorno: ${dayName}`;
+        document.getElementById('snoopyResidualDisplay').textContent = `${residual.toLocaleString('it-IT')} g`;
+        document.getElementById('snoopyMetaDisplay').textContent = isDepleted
+            ? `Capitale esaurito · Giorno impostato: ${dayName}`
+            : `Giorno impostato: ${dayName} · Prelevato: ${withdrawn.toLocaleString('it-IT')} g`;
+        document.getElementById('snoopyQuoteText').textContent = state.snoop.lastQuote || SNOOP_WELCOME_QUOTE;
+
+        document.getElementById('snoopyCapitalTotalDisplay').textContent = `${capital.toLocaleString('it-IT')} g`;
+        document.getElementById('snoopyWithdrawnTotalDisplay').textContent = `${withdrawn.toLocaleString('it-IT')} g`;
+
+        const withdrawCard = document.getElementById('snoopyWithdrawCard');
+        const refillCard = document.getElementById('snoopyRefillCard');
+
+        if (isDepleted) {
+            withdrawCard.style.display = 'none';
+            refillCard.style.display = '';
+        } else {
+            withdrawCard.style.display = '';
+            refillCard.style.display = 'none';
+
+            const now = new Date();
+            const todayKey = getTodayKey(now);
+            const todayDow = getItalianDayOfWeek(now);
+            const alreadyToday = state.snoop.withdrawals.some(w => w.dayKey === todayKey);
+
+            const wInput = document.getElementById('snoopyWithdrawInput');
+            const wBtn = document.getElementById('snoopyWithdrawBtn');
+            const wHint = document.getElementById('snoopyWithdrawHint');
+
+            wInput.max = residual;
+            wInput.disabled = alreadyToday;
+            wBtn.disabled = alreadyToday;
+
+            if (alreadyToday) {
+                wBtn.textContent = 'Già prelevato oggi';
+                wHint.textContent = 'Hai già effettuato il prelievo giornaliero. Potrai prelevare di nuovo domani.';
+            } else {
+                wBtn.textContent = 'Preleva';
+                if (todayDow < state.snoop.withdrawDay) {
+                    wHint.textContent = `Attenzione: oggi è ${WEEKDAY_NAMES[todayDow]} (prima di ${dayName}), il prelievo verrà segnato in rosso.`;
+                } else {
+                    wHint.textContent = `Consentito un solo prelievo al giorno (max ${residual.toLocaleString('it-IT')} g interi).`;
+                }
+            }
+        }
+
+        const list = document.getElementById('snoopyList');
+        if (state.snoop.withdrawals.length === 0) {
+            list.innerHTML = `<div class="empty-state">Nessun prelievo effettuato finora.</div>`;
+            return;
+        }
+
+        list.innerHTML = state.snoop.withdrawals.map((w, idx) => {
+            const dowLabel = WEEKDAY_NAMES[w.dayOfWeek] || '';
+            const tint = idx % 4;
+            return `
+                <div class="history-item ${w.early ? 'early-withdrawal' : `tint-${tint}`}">
+                    <div class="item-main">
+                        <div class="item-icon">${w.early ? '!' : 'g'}</div>
+                        <div class="item-left">
+                            <div class="item-amount">-${w.grams.toLocaleString('it-IT')} g</div>
+                            <div class="item-date">${escapeHtml(dowLabel)} · ${escapeHtml(w.date)}${w.early ? '<span class="early-badge">In anticipo</span>' : ''}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function openSnoopyResetModal() {
+        if (!state.snoop) return;
+        askConfirm([{
+            title: "Azzerare Snoopy doggy dog?",
+            text: "Cancellerai capitale, configurazione e storico prelievi della sezione Snoopy doggy dog. Estrazione e Mensili non verranno toccati.",
+            ok: "Azzera"
+        }], () => {
+            state.snoop = null;
+            saveState();
+            renderUI();
+            showToast("Snoopy doggy dog azzerato");
+        });
+    }
+
+    function renderHistory() {
+        const list = document.getElementById('historyList');
+        let items = state.extractions;
+
+        if (currentFilter === 'pending') {
+            items = items.filter(i => !i.ale || !i.marlene);
+        } else if (currentFilter === 'done') {
+            items = items.filter(i => i.ale && i.marlene);
+        }
+
+        if (items.length === 0) {
+            list.innerHTML = `<div class="empty-state">Nessuna estrazione in questa sezione.</div>`;
+            return;
+        }
+
+        list.innerHTML = items.map(item => {
+            const bothDone = item.ale && item.marlene;
+            const tint = item.amount % 4;
+            return `
+                <div class="history-item tint-${tint} ${bothDone ? 'completed' : ''}">
+                    <div class="item-main">
+                        <div class="item-icon">${bothDone ? '✓' : '€'}</div>
+                        <div class="item-left">
+                            <div class="item-amount">${item.amount} €</div>
+                            <div class="item-date">${escapeHtml(item.date)} · Tot. ${item.amount * 2} €</div>
+                        </div>
+                    </div>
+                    <div class="item-checks">
+                        <div class="check-pill ${item.ale ? 'checked' : ''}" onclick="toggleCheck(${item.id}, 'ale')">
+                            <div class="check-box">${item.ale ? '✓' : ''}</div>
+                            Ale
+                        </div>
+                        <div class="check-pill ${item.marlene ? 'checked' : ''}" onclick="toggleCheck(${item.id}, 'marlene')">
+                            <div class="check-box">${item.marlene ? '✓' : ''}</div>
+                            Marlene
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    /* ---------- Export / Import ---------- */
+    function exportData() {
+        const payload = {
+            app: 'save52',
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            data: state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        a.href = url;
+        a.download = `save52-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Backup esportato");
+    }
+
+    function handleImportFile(event) {
+        const input = event.target;
+        const file = input.files && input.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+            let imported = null;
+            try {
+                imported = validateData(JSON.parse(reader.result));
+            } catch (e) {
+                imported = null;
+            }
+            input.value = '';
+
+            if (!imported) {
+                showToast("File non valido: nessuna modifica fatta");
+                return;
+            }
+
+            askConfirm([{
+                title: "Importare il backup?",
+                text: `Il file contiene ${imported.extractions.length} estrazioni (max ${imported.maxAmount} €). I dati attuali su questo dispositivo verranno sostituiti.`,
+                ok: "Importa",
+                neutral: true
+            }], () => {
+                state = imported;
+                saveState();
+                renderUI();
+                showToast("Backup importato");
+            });
+        };
+        reader.onerror = () => {
+            input.value = '';
+            showToast("Impossibile leggere il file");
+        };
+        reader.readAsText(file);
+    }
+
+    /* ---------- Annulla ultima estrazione (4 conferme) ---------- */
+    function startUndoLast() {
+        if (state.extractions.length === 0) return;
+        const last = state.extractions[0];
+
+        askConfirm([
+            {
+                title: "Vuoi annullare l'ultima estrazione?",
+                text: `Verrà rimossa l'estrazione di ${last.amount} € (${last.date}) con le sue spunte. Il numero tornerà estraibile.`,
+                ok: "Sì"
+            },
+            { title: "Sicuro?", text: "L'estrazione verrà cancellata.", ok: "Sì" },
+            { title: "Sicuro sicuro?", text: "Non si può tornare indietro.", ok: "Sì" },
+            { title: "Davvero?", text: "Ultima possibilità per ripensarci.", ok: "Sì, annulla" }
+        ], () => {
+            state.extractions.shift();
+            saveState();
+            renderUI();
+            showToast("Ultima estrazione annullata");
+        });
+    }
+
+    /* ---------- Reset ---------- */
+    function openResetModal() {
+        askConfirm([{
+            title: "Azzerare tutto?",
+            text: "Cancellerai tutte le estrazioni e le spunte di Ale e Marlene. Potrai impostare una nuova cifra massima.",
+            ok: "Azzera"
+        }], () => {
+            state.extractions = [];
+            saveState();
+            switchView('extract');
+            renderUI();
+            showToast("Contatore azzerato");
+        });
+    }
+
+    function openFullResetModal() {
+        askConfirm([{
+            title: "Reset totale?",
+            text: "Cancellerai tutti i dati salvati su questo dispositivo e la quota massima tornerà a 100 €. Se non hai un backup, non potrai recuperarli.",
+            ok: "Reset totale"
+        }], () => {
+            state = { maxAmount: DEFAULT_MAX, extractions: [], monthly: null, snoop: null };
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) { console.error(e); }
+            currentFilter = 'all';
+            document.querySelectorAll('.filter-chip').forEach((c, idx) => c.classList.toggle('active', idx === 0));
+            switchView('extract');
+            renderUI();
+            showToast("Reset totale eseguito");
+        });
+    }
+
+    loadState();
+    renderUI();
+</script>
+</body>
+</html>
