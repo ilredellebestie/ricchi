@@ -1,0 +1,26 @@
+{
+  "name": "Save52 — 52 Weeks Challenge",
+  "short_name": "Save52",
+  "description": "Sfida delle 52 settimane, versamenti mensili e gestione scorte per Ale e Marlene.",
+  "start_url": "/ricchi/",
+  "scope": "/ricchi/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F6F8",
+  "theme_color": "#6F5FA3",
+  "lang": "it-IT",
+  "icons": [
+    {
+      "src": "/ricchi/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ricchi/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
