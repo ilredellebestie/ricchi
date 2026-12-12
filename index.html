@@ -1658,26 +1658,14 @@
         };
     }
 
-    function loadState() {
-        try {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                const valid = validateData(JSON.parse(saved));
-                if (valid) state = valid;
-                else console.error("Dati salvati non validi: uso lo stato iniziale");
-            }
-        } catch (e) {
-            console.error("Errore lettura storage", e);
-        }
+    /* Lo stato arriva da Firestore (vedi blocco Firebase in fondo) */
+    function applyRemoteState(valid) {
+        state = valid;
+        renderUI();
     }
 
     function saveState() {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-            console.error("Errore salvataggio storage", e);
-            showToast("Impossibile salvare i dati su questo dispositivo");
-        }
+        if (window.save52Cloud) window.save52Cloud.save(state);
     }
 
     function showToast(msg) {
@@ -2487,7 +2475,7 @@
             ok: "Reset totale"
         }], () => {
             state = { maxAmount: DEFAULT_MAX, extractions: [], monthly: null, snoop: null };
-            try { localStorage.removeItem(STORAGE_KEY); } catch (e) { console.error(e); }
+            saveState();
             currentFilter = 'all';
             document.querySelectorAll('.filter-chip').forEach((c, idx) => c.classList.toggle('active', idx === 0));
             switchView('extract');
@@ -2496,7 +2484,6 @@
         });
     }
 
-    loadState();
     renderUI();
 </script>
 
@@ -2505,6 +2492,8 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
         from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, onSnapshot }
+        from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyCh4PNcfUV7VYudhsOlviSAt-pE_Nxd6SQ",
@@ -2537,11 +2526,62 @@
 
     logoutBtn.onclick = () => signOut(auth);
 
+    /* ---------- Firestore: un unico documento condiviso ---------- */
+    const db = initializeFirestore(app, {
+        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+    });
+    const stateRef = doc(db, 'save52', 'shared');
+    let unsubscribe = null;
+    let ready = false; // vero dopo la prima lettura dal database
+
+    window.save52Cloud = {
+        save(s) {
+            if (!ready) {
+                showToast('Sincronizzazione in corso, riprova tra un attimo');
+                return;
+            }
+            setDoc(stateRef, JSON.parse(JSON.stringify(s))).catch(e => {
+                console.error('Errore salvataggio', e);
+                showToast('Impossibile salvare i dati');
+            });
+        }
+    };
+
+    function startSync() {
+        if (unsubscribe) return;
+        unsubscribe = onSnapshot(stateRef, (snap) => {
+            if (snap.metadata.hasPendingWrites) return; // modifica nostra, già a schermo
+            if (!snap.exists()) {
+                if (!snap.metadata.fromCache) ready = true; // database vuoto confermato dal server
+                return;
+            }
+            const valid = validateData(snap.data());
+            if (valid) {
+                ready = true;
+                applyRemoteState(valid);
+            } else {
+                console.error('Dati dal database non validi: ignorati');
+                showToast('Dati dal database non validi');
+            }
+        }, (e) => {
+            console.error('Errore sincronizzazione', e);
+            showToast('Errore di sincronizzazione');
+        });
+    }
+
+    function stopSync() {
+        if (unsubscribe) unsubscribe();
+        unsubscribe = null;
+        ready = false;
+    }
+
     onAuthStateChanged(auth, async (user) => {
         if (user && ALLOWED_EMAILS.includes((user.email || '').toLowerCase())) {
             document.body.classList.add('auth-ok');
+            startSync();
             return;
         }
+        stopSync();
         document.body.classList.remove('auth-ok');
         loginBtn.disabled = false;
         loginBtn.textContent = 'Accedi con Google';
