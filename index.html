@@ -2550,7 +2550,7 @@
     function startSync() {
         if (unsubscribe) return;
         unsubscribe = onSnapshot(stateRef, (snap) => {
-            if (snap.metadata.hasPendingWrites) return; // modifica nostra, già a schermo
+            if (snap.metadata.hasPendingWrites && ready) return; // modifica nostra, già a schermo
             if (!snap.exists()) {
                 if (!snap.metadata.fromCache) ready = true; // database vuoto confermato dal server
                 return;
