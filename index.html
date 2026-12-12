@@ -1025,9 +1025,74 @@
             opacity: 1;
             transform: translateX(-50%) translateY(0);
         }
+
+        /* Login Google: l'app resta nascosta finché non si accede */
+        body:not(.auth-ok) .app-container,
+        body:not(.auth-ok) .bottom-nav {
+            display: none;
+        }
+
+        .login-screen {
+            display: none;
+            width: 100%;
+            max-width: 440px;
+            min-height: 100vh;
+            padding: 20px 18px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        body:not(.auth-ok) .login-screen {
+            display: flex;
+        }
+
+        .login-card {
+            background: #FFFFFF;
+            border-radius: var(--radius-xl);
+            padding: 32px 24px;
+            text-align: center;
+            width: 100%;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.05);
+        }
+
+        .login-card h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+
+        .login-card h1 span {
+            font-weight: 300;
+            color: var(--text-muted);
+        }
+
+        .login-card p {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.45;
+            margin-bottom: 22px;
+        }
+
+        .login-error {
+            font-size: 12.5px;
+            color: #B83A3A;
+            margin-top: 14px;
+            min-height: 16px;
+        }
     </style>
 </head>
 <body>
+
+<!-- LOGIN GOOGLE -->
+<div class="login-screen" id="loginScreen">
+    <div class="login-card">
+        <h1>Save<span>52</span></h1>
+        <p id="loginText">Accedi con il tuo account Google per entrare.</p>
+        <button class="btn-extract" id="loginBtn" style="width: 100%; justify-content: center;" disabled>Caricamento...</button>
+        <div class="login-error" id="loginError"></div>
+    </div>
+</div>
 
 <div class="app-container">
     <header>
@@ -1280,6 +1345,7 @@
                 <button class="btn-soft" onclick="exportData()">Esporta JSON</button>
                 <button class="btn-soft" onclick="document.getElementById('importFile').click()">Importa JSON</button>
                 <button class="btn-soft full" id="undoBtn" onclick="startUndoLast()">Annulla ultima estrazione</button>
+                <button class="btn-soft full" id="logoutBtn">Esci dall'account Google</button>
             </div>
             <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="handleImportFile(event)">
         </div>
@@ -2432,6 +2498,58 @@
 
     loadState();
     renderUI();
+</script>
+
+<!-- Firebase: login Google (passo 1) -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+        from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCh4PNcfUV7VYudhsOlviSAt-pE_Nxd6SQ",
+        authDomain: "save52-8e10c.firebaseapp.com",
+        projectId: "save52-8e10c",
+        storageBucket: "save52-8e10c.firebasestorage.app",
+        messagingSenderId: "455489176189",
+        appId: "1:455489176189:web:4b65edd9e2f11b103ce714"
+    };
+
+    const ALLOWED_EMAILS = ['alesgiuliano@gmail.com', 'marlimartucci@gmail.com'];
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+
+    const loginBtn = document.getElementById('loginBtn');
+    const loginError = document.getElementById('loginError');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    loginBtn.onclick = async () => {
+        loginError.textContent = '';
+        try {
+            await signInWithPopup(auth, provider);
+        } catch (e) {
+            console.error(e);
+            loginError.textContent = 'Accesso non riuscito. Riprova.';
+        }
+    };
+
+    logoutBtn.onclick = () => signOut(auth);
+
+    onAuthStateChanged(auth, async (user) => {
+        if (user && ALLOWED_EMAILS.includes((user.email || '').toLowerCase())) {
+            document.body.classList.add('auth-ok');
+            return;
+        }
+        document.body.classList.remove('auth-ok');
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Accedi con Google';
+        if (user) {
+            loginError.textContent = 'Questo account non è autorizzato.';
+            await signOut(auth);
+        }
+    });
 </script>
 </body>
 </html>
